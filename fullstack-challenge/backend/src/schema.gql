@@ -1,0 +1,157 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type PaymentMethodType {
+  id: ID!
+  cardNumber: String!
+  cardHolder: String!
+  expiryDate: String!
+  isDefault: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type UserType {
+  id: ID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  role: Role!
+  country: Country!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  paymentMethods: [PaymentMethodType!]
+}
+
+"""User roles in the application"""
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+"""Countries supported in the application"""
+enum Country {
+  INDIA
+  AMERICA
+}
+
+type AuthPayloadType {
+  access_token: String!
+  user: UserType!
+}
+
+type MenuItemType {
+  id: ID!
+  name: String!
+  description: String
+  price: Float!
+  image: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type RestaurantType {
+  id: ID!
+  name: String!
+  description: String
+  image: String
+  country: Country!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  menuItems: [MenuItemType!]
+}
+
+type OrderItemType {
+  id: ID!
+  menuItemId: ID!
+  menuItem: MenuItemType!
+  quantity: Float!
+  price: Float!
+}
+
+type OrderType {
+  id: ID!
+  restaurant: RestaurantType!
+  orderItems: [OrderItemType!]!
+  totalAmount: Float!
+  status: OrderStatus!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Order status values"""
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  DELIVERED
+  CANCELLED
+}
+
+type Query {
+  me: UserType!
+  restaurants(country: Country): [RestaurantType!]!
+  restaurant(id: ID!): RestaurantType
+  myOrders: [OrderType!]!
+  order(id: ID!): OrderType
+  myPaymentMethods: [PaymentMethodType!]!
+}
+
+type Mutation {
+  login(input: LoginInput!): AuthPayloadType!
+  register(input: RegisterInput!): AuthPayloadType!
+  createRestaurant(input: CreateRestaurantInput!): RestaurantType!
+  updateRestaurant(id: ID!, input: CreateRestaurantInput!): RestaurantType!
+  deleteRestaurant(id: ID!): Boolean!
+  createOrder(input: CreateOrderInput!): OrderType!
+  placeOrder(orderId: ID!, paymentMethodId: ID!): OrderType!
+  cancelOrder(orderId: ID!): OrderType!
+  createPaymentMethod(input: CreatePaymentMethodInput!, userId: ID): PaymentMethodType!
+  updatePaymentMethod(id: ID!, input: CreatePaymentMethodInput!): PaymentMethodType!
+  deletePaymentMethod(id: ID!): Boolean!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+  firstName: String!
+  lastName: String!
+  country: Country! = INDIA
+}
+
+input CreateRestaurantInput {
+  name: String!
+  description: String
+  image: String
+  country: Country!
+}
+
+input CreateOrderInput {
+  restaurantId: ID!
+  items: [OrderItemInput!]!
+  paymentMethodId: ID
+}
+
+input OrderItemInput {
+  menuItemId: ID!
+  quantity: Float!
+}
+
+input CreatePaymentMethodInput {
+  cardNumber: String!
+  cardHolder: String!
+  expiryDate: String!
+  cvv: String!
+  isDefault: Boolean! = false
+}
